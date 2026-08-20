@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Inventory Components{% endblock %}
+{% block content %}
+<h1>Inventory Components</h1>
+<p class="hint">Electronic component bin/drawer catalog (resistors, capacitors, ICs, jigs, tools).</p>
+
+<input type="text" id="filterBox" class="filter-box"
+       placeholder="Search cabinet, drawer, component name..."
+       onkeyup="filterTable('filterBox','dataTable')">
+
+<datalist id="component_category_list">{% for c in category_options %}<option value="{{ c }}">{% endfor %}</datalist>
+
+<details class="add-panel">
+  <summary>+ Add new component</summary>
+  <form method="post" action="{{ url_for('components.add') }}" class="grid-form">
+    {% include "_csrf.html" %}
+    <label>Cabinet<input name="cabinet" required></label>
+    <label>Drawer No<input name="drawer_no" required></label>
+    <label>Component name<input name="component_name" required></label>
+    <label>Qty (leave blank if not counted)<input name="qty" type="number" step="any"></label>
+    <label>Category<input name="category" list="component_category_list"></label>
+    <label class="full">Notes<textarea name="notes"></textarea></label>
+    <div class="full actions-row"><button type="submit">Add component</button></div>
+  </form>
+</details>
+
+<div class="table-wrap">
+<table id="dataTable">
+<thead><tr>
+<th>Cabinet</th><th>Drawer</th><th>Component</th><th>Qty</th><th>Category</th><th>Updated</th><th></th>
+</tr></thead>
+<tbody>
+{% for item in items %}
+<tr id="row-{{ item.id }}">
+  <td>{{ item.cabinet }}</td>
+  <td>{{ item.drawer_no }}</td>
+  <td>{{ item.component_name }}</td>
+  <td>{{ item.qty if item.qty is not none else '' }}</td>
+  <td>{{ item.category }}</td>
+  <td class="meta">{{ item.updated_at.strftime("%Y-%m-%d") if item.updated_at else '' }}<br><small>{{ item.updated_by or '' }}</small></td>
+  <td class="actions"><button type="button" onclick="toggleEdit('{{ item.id }}')">Edit</button></td>
+</tr>
+<tr id="edit-{{ item.id }}" class="edit-row hidden">
+  <td colspan="7">
+    <form method="post" action="{{ url_for('components.edit', item_id=item.id) }}" class="grid-form">
+      {% include "_csrf.html" %}
+      <label>Cabinet<input name="cabinet" value="{{ item.cabinet or '' }}" required></label>
+      <label>Drawer No<input name="drawer_no" value="{{ item.drawer_no or '' }}" required></label>
+      <label>Component name<input name="component_name" value="{{ item.component_name or '' }}" required></label>
+      <label>Qty<input name="qty" type="number" step="any" value="{{ item.qty if item.qty is not none else '' }}"></label>
+      <label>Category<input name="category" value="{{ item.category or '' }}" list="component_category_list"></label>
+      <label class="full">Notes<textarea name="notes">{{ item.notes or '' }}</textarea></label>
+      <div class="full actions-row">
+        <button type="submit">Save</button>
+        <button type="button" onclick="toggleEdit('{{ item.id }}')">Cancel</button>
+      </div>
+    </form>
+    <form method="post" action="{{ url_for('components.delete', item_id=item.id) }}"
+          onsubmit="return confirm('Delete this component?')" class="delete-form">
+      {% include "_csrf.html" %}
+      <button type="submit" class="danger">Delete component</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

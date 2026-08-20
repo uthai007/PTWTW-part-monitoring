@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+
+<details class="add-panel" open>
+  <summary>+ Add new user</summary>
+  <form method="post" action="{{ url_for('auth.add_user') }}" class="grid-form">
+    {% include "_csrf.html" %}
+    <label>Username<input name="username" required></label>
+    <label>Display name<input name="display_name"></label>
+    <label>Password<input name="password" type="password" required></label>
+    <label class="checkbox-label"><input name="is_admin" type="checkbox"> Admin (can manage users)</label>
+    <button type="submit">Create user</button>
+  </form>
+</details>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Username</th><th>Display name</th><th>Admin</th><th>Created</th><th></th></tr></thead>
+<tbody>
+{% for u in users %}
+<tr>
+  <td>{{ u.username }}</td>
+  <td>{{ u.display_name }}</td>
+  <td>{{ "Yes" if u.is_admin else "" }}</td>
+  <td>{{ u.created_at.strftime("%Y-%m-%d") if u.created_at else "" }}</td>
+  <td>
+    {% if u.id != current_user.id %}
+    <form method="post" action="{{ url_for('auth.delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete user {{ u.username }}?')">
+      {% include "_csrf.html" %}
+      <button type="submit" class="danger">Delete</button>
+    </form>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}

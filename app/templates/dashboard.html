@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cards">
+  <a class="card" href="{{ url_for('stock.list_view') }}">
+    <div class="card-value">{{ stats.stock_count }}</div>
+    <div class="card-label">Stock / Parts for Sale items</div>
+  </a>
+  <a class="card" href="{{ url_for('repair.list_view') }}">
+    <div class="card-value">{{ stats.repair_open }} <span class="of">/ {{ stats.repair_total }}</span></div>
+    <div class="card-label">Open repair jobs / total</div>
+  </a>
+  <a class="card" href="{{ url_for('components.list_view') }}">
+    <div class="card-value">{{ stats.component_count }}</div>
+    <div class="card-label">Inventory component bins</div>
+  </a>
+</div>
+
+<section class="account-box">
+  <h2>Change your password</h2>
+  <form method="post" action="{{ url_for('auth.change_password') }}" class="inline-form">
+    {% include "_csrf.html" %}
+    <input type="password" name="current_password" placeholder="Current password" required autocomplete="current-password">
+    <input type="password" name="new_password" placeholder="New password" required autocomplete="new-password">
+    <button type="submit">Update password</button>
+  </form>
+</section>
+{% endblock %}

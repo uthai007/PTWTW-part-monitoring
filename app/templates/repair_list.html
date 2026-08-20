@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Repair Tracking{% endblock %}
+{% block content %}
+<h1>Repair Tracking</h1>
+
+<input type="text" id="filterBox" class="filter-box"
+       placeholder="Search customer, part number, serial, status..."
+       onkeyup="filterTable('filterBox','dataTable')">
+
+<datalist id="repair_status_list">{% for s in status_options %}<option value="{{ s }}">{% endfor %}</datalist>
+<datalist id="repair_customer_list">{% for c in customer_options %}<option value="{{ c }}">{% endfor %}</datalist>
+<datalist id="repair_resource_list">{% for r in resource_options %}<option value="{{ r }}">{% endfor %}</datalist>
+<datalist id="repair_location_list">{% for l in location_options %}<option value="{{ l }}">{% endfor %}</datalist>
+
+<details class="add-panel">
+  <summary>+ Add new repair job</summary>
+  <form method="post" action="{{ url_for('repair.add') }}" class="grid-form">
+    {% include "_csrf.html" %}
+    <label>Job No<input name="job_no"></label>
+    <label>Sales PIC<input name="sales_pic"></label>
+    <label>Customer<input name="customer" list="repair_customer_list"></label>
+    <label>PO No<input name="po_no"></label>
+    <label>Service report No<input name="service_report_no"></label>
+    <label>Type<input name="type"></label>
+    <label>Part number<input name="part_number"></label>
+    <label>Serial number<input name="serial_number"></label>
+    <label>Qty<input name="qty"></label>
+    <label>In date<input name="in_date" type="date"></label>
+    <label>Status<input name="status" list="repair_status_list"></label>
+    <label>Out date<input name="out_date" type="date"></label>
+    <label>Resource<input name="resource" list="repair_resource_list"></label>
+    <label>Location/Shelf<input name="location_shelf" list="repair_location_list"></label>
+    <label>OEM<input name="oem"></label>
+    <label>Department<input name="department"></label>
+    <label>Location<input name="location"></label>
+    <label>Due<input name="due"></label>
+    <label>User name<input name="user_name"></label>
+    <label class="full">Note<textarea name="note"></textarea></label>
+    <label class="full">Remarks<textarea name="remarks"></textarea></label>
+    <div class="full actions-row"><button type="submit">Add job</button></div>
+  </form>
+</details>
+
+<div class="table-wrap">
+<table id="dataTable">
+<thead><tr>
+<th>No</th><th>Customer</th><th>Type</th><th>Part #</th><th>Serial #</th><th>Qty</th>
+<th>In</th><th>Status</th><th>Out</th><th>Resource</th><th>Updated</th><th></th>
+</tr></thead>
+<tbody>
+{% for job in jobs %}
+<tr id="row-{{ job.id }}">
+  <td>{{ job.job_no }}</td>
+  <td>{{ job.customer }}</td>
+  <td>{{ job.type }}</td>
+  <td>{{ job.part_number }}</td>
+  <td>{{ job.serial_number }}</td>
+  <td>{{ job.qty }}</td>
+  <td>{{ job.in_date or '' }}</td>
+  <td><span class="badge">{{ job.status }}</span></td>
+  <td>{{ job.out_date or '' }}</td>
+  <td>{{ job.resource }}</td>
+  <td class="meta">{{ job.updated_at.strftime("%Y-%m-%d") if job.updated_at else '' }}<br><small>{{ job.updated_by or '' }}</small></td>
+  <td class="actions"><button type="button" onclick="toggleEdit('{{ job.id }}')">Edit</button></td>
+</tr>
+<tr id="edit-{{ job.id }}" class="edit-row hidden">
+  <td colspan="12">
+    <form method="post" action="{{ url_for('repair.edit', job_id=job.id) }}" class="grid-form">
+      {% include "_csrf.html" %}
+      <label>Job No<input name="job_no" value="{{ job.job_no or '' }}"></label>
+      <label>Sales PIC<input name="sales_pic" value="{{ job.sales_pic or '' }}"></label>
+      <label>Customer<input name="customer" value="{{ job.customer or '' }}" list="repair_customer_list"></label>
+      <label>PO No<input name="po_no" value="{{ job.po_no or '' }}"></label>
+      <label>Service report No<input name="service_report_no" value="{{ job.service_report_no or '' }}"></label>
+      <label>Type<input name="type" value="{{ job.type or '' }}"></label>
+      <label>Part number<input name="part_number" value="{{ job.part_number or '' }}"></label>
+      <label>Serial number<input name="serial_number" value="{{ job.serial_number or '' }}"></label>
+      <label>Qty<input name="qty" value="{{ job.qty or '' }}"></label>
+      <label>In date<input name="in_date" type="date" value="{{ job.in_date or '' }}"></label>
+      <label>Status<input name="status" value="{{ job.status or '' }}" list="repair_status_list"></label>
+      <label>Out date<input name="out_date" type="date" value="{{ job.out_date or '' }}"></label>
+      <label>Resource<input name="resource" value="{{ job.resource or '' }}" list="repair_resource_list"></label>
+      <label>Location/Shelf<input name="location_shelf" value="{{ job.location_shelf or '' }}" list="repair_location_list"></label>
+      <label>OEM<input name="oem" value="{{ job.oem or '' }}"></label>
+      <label>Department<input name="department" value="{{ job.department or '' }}"></label>
+      <label>Location<input name="location" value="{{ job.location or '' }}"></label>
+      <label>Due<input name="due" value="{{ job.due or '' }}"></label>
+      <label>User name<input name="user_name" value="{{ job.user_name or '' }}"></label>
+      <label class="full">Note<textarea name="note">{{ job.note or '' }}</textarea></label>
+      <label class="full">Remarks<textarea name="remarks">{{ job.remarks or '' }}</textarea></label>
+      <div class="full actions-row">
+        <button type="submit">Save</button>
+        <button type="button" onclick="toggleEdit('{{ job.id }}')">Cancel</button>
+      </div>
+    </form>
+    <form method="post" action="{{ url_for('repair.delete', job_id=job.id) }}"
+          onsubmit="return confirm('Delete this job?')" class="delete-form">
+      {% include "_csrf.html" %}
+      <button type="submit" class="danger">Delete job</button>
+    </form>
+  </td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}
